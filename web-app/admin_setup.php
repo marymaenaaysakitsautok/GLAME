@@ -1,0 +1,12 @@
+<?php
+require_once __DIR__.'/auth_helpers.php';
+$count=0; $r=$conn->query("SELECT COUNT(*) AS n FROM users WHERE LOWER(role)='admin'"); if($r)$count=(int)$r->fetch_assoc()['n'];
+if($count>0){http_response_code(404);exit('Administrator setup is already completed.');}
+$error='';
+if($_SERVER['REQUEST_METHOD']==='POST'){
+ $name=trim((string)($_POST['name']??''));$email=strtolower(trim((string)($_POST['email']??'')));$username=strtolower(trim((string)($_POST['username']??'')));$password=(string)($_POST['password']??'');
+ if(!glame_verify_csrf())$error='Session expired.';
+ elseif($name===''||!filter_var($email,FILTER_VALIDATE_EMAIL)||!preg_match('/^[a-z0-9_.-]{4,40}$/',$username)||strlen($password)<12)$error='Enter valid details. Admin password must be at least 12 characters.';
+ else{$hash=password_hash($password,PASSWORD_DEFAULT);$s=$conn->prepare("INSERT INTO users(name,email,username,password,role) VALUES(?,?,?,?,'admin')");$s->bind_param('ssss',$name,$email,$username,$hash);if($s->execute()){header('Location: login.php?type=teacher');exit;}else $error='Could not create admin. Email or username may already exist.';$s->close();}
+}
+?><!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Initial GLAME Administrator Setup</title><style>body{font:15px Arial;background:#edf3f8;display:grid;place-items:center;min-height:100vh;margin:0}.box{background:white;padding:30px;border-radius:15px;width:min(440px,90%);box-shadow:0 12px 40px #18365320}input{width:100%;padding:12px;margin:7px 0 14px;box-sizing:border-box;border:1px solid #ccd8e2;border-radius:8px}button{background:#43b5a0;border:0;padding:13px;width:100%;border-radius:8px;font-weight:bold}.err{color:#a22}</style></head><body><form class="box" method="post"><h2>Initial GLAME Administrator</h2><p>Create the first administrator. This page disables itself after an admin account exists.</p><?php if($error):?><p class="err"><?=glame_h($error)?></p><?php endif;?><input type="hidden" name="csrf_token" value="<?=glame_h(glame_csrf())?>"><label>Full Name</label><input name="name" required><label>Email</label><input name="email" type="email" required><label>Username</label><input name="username" required minlength="4"><label>Password (12+ characters)</label><input name="password" type="password" required minlength="12"><button>Create Administrator</button></form></body></html>
