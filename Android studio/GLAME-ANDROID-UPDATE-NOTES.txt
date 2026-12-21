@@ -1,0 +1,23 @@
+GLAME Android update - native speech and sound bridge
+
+What changed
+- Added GlameAndroidAudio.kt, which connects Android TextToSpeech to the trusted GLAME WebView.
+- Added native speech commands: speak, pause, resume, stop.
+- Added native UI/game sound effects: click/tap, correct/success, wrong/error, and complete/levelup tones.
+- MainActivity exposes the bridge to the GLAME WebView and adds subtle tap feedback to interactive controls.
+- Added Android TTS service package visibility query.
+- Increased app version to 1.1 (versionCode 2).
+
+Important
+- GLAME remains an ONLINE app. Login, lessons, games, activities, Measure, Investigate, progress, and student records continue to load from the existing InfinityFree website.
+- The APK does not contain a local/offline copy of the PHP system or its database.
+- Native speech uses voices installed on the Android phone. If a voice is unavailable, install/update the phone's Text-to-Speech voice data (for example, Speech Recognition & Synthesis by Google) in Android settings/Play Store.
+
+Build
+1. Open the GLAME folder in Android Studio.
+2. Allow Gradle sync to finish (internet may be required to download the configured Gradle/Android Gradle Plugin versions).
+3. Build > Build Bundle(s) / APK(s) > Build APK(s).
+4. Install the new APK on an Android phone and test while connected to the internet.
+
+Website companion update
+Upload the companion website ZIP's GLAME-app/lessons.php, games.php, and measure.php to the matching folder on InfinityFree. Keep a backup of the existing files first. The website changes use Android native speech when opened inside the updated APK and retain browser speech as a fallback outside the APK.
